@@ -106,12 +106,13 @@ std)
 std-all)
     # Are we std yet? Run all tests in nextest ignoring failures.
     begingroup "run all std unit/integration tests"
-    MIRIFLAGS="$DEFAULTFLAGS -Zmiri-disable-isolation -Zmiri-no-short-fd-operations" USE_NEXTEST=1 \
+    MIRIFLAGS="$DEFAULTFLAGS -Zmiri-disable-isolation -Zmiri-no-short-fd-operations -Zmiri-error-on-unknown-optional-symbols" \
+        USE_NEXTEST=1 \
         ./run-test.sh std --no-fail-fast --config-file .config/nextest.toml \
         || true
     endgroup
     begingroup "run all std doc tests"
-    MIRIFLAGS="$DEFAULTFLAGS -Zmiri-disable-isolation  -Zmiri-no-short-fd-operations" \
+    MIRIFLAGS="$DEFAULTFLAGS -Zmiri-disable-isolation -Zmiri-no-short-fd-operations -Zmiri-error-on-unknown-optional-symbols" \
         ./run-test.sh std --no-fail-fast --doc \
         || true
     endgroup
