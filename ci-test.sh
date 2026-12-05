@@ -75,10 +75,12 @@ std)
         # Rust CI already runs all tests (on Linux and macOS) that are not excluded via
         # `skip_missing_miri_shims`. There is no point in us repeating that here. Instead we run *all*
         # tests except those in a few modules. This is what we aim to support on all tier 1 targets.
-        SKIP_MODULES="fs:: net:: process:: sys:: os::"
+        SKIP_MODULES="fs:: process:: sys:: os::"
         # For integration tests, we cannot have an exclusion list, so we list the supported tests.
         SUPPORTED_INTEGRATION_TESTS="env env_modify error istr num path sync sync_view time thread"
-        if [[ $TARGET != *"windows"* ]]; then
+        if [[ $TARGET = *"windows"* ]]; then
+            SKIP_MODULES+=" net::"
+        else
             # thread_local is handled separately because on Windows that needs fiber support.
             SUPPORTED_INTEGRATION_TESTS+=" thread_local"
         fi
