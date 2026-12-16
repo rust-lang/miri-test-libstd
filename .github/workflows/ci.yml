@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: '10 2 * * *' # At 02:10 UTC every day (a bit after rustup-components-history).
 
+permissions: {}
+
 jobs:
   test-core:
     runs-on: ubuntu-latest
