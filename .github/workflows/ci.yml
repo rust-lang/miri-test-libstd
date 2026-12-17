@@ -6,11 +6,15 @@ on:
   schedule:
     - cron: '10 2 * * *' # At 02:10 UTC every day (a bit after rustup-components-history).
 
+permissions: {}
+
 jobs:
   test-core:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup environment
         run: bash ./ci-setup.sh
       - name: Test
@@ -19,7 +23,9 @@ jobs:
   test-alloc:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup environment
         run: bash ./ci-setup.sh
       - name: Test
@@ -28,7 +34,9 @@ jobs:
   test-std:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup environment
         run: bash ./ci-setup.sh
       - name: Test
@@ -37,7 +45,9 @@ jobs:
   test-std-all:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup environment
         run: bash ./ci-setup.sh
       - name: Install nextest
@@ -49,7 +59,9 @@ jobs:
   test-simd:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup environment
         run: bash ./ci-setup.sh
       - name: Test
@@ -58,7 +70,9 @@ jobs:
   test-stdarch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup environment
         run: bash ./ci-setup.sh
       - name: Test
@@ -80,11 +94,13 @@ jobs:
     steps:
       # Manually check the status of all dependencies. `if: failure()` does not work.
       - name: check if any dependency failed
+        env:
+          JSON_NEEDS: ${{ toJson(needs) }}
         run: |
           # Print the dependent jobs to see them in the CI log
-          jq -C <<< '${{ toJson(needs) }}'
+          jq -C <<< "${JSON_NEEDS}"
           # Check if all jobs that we depend on (in the needs array) were successful.
-          jq --exit-status 'all(.result == "success")' <<< '${{ toJson(needs) }}'
+          jq --exit-status 'all(.result == "success")' <<< "${JSON_NEEDS}"
 
   # Make a PR to update `rust-version` when the cron job succeeds.
   # The primary reason for this is that Github stops running our cron job
@@ -93,9 +109,14 @@ jobs:
     name: automatic rustup PR
     runs-on: ubuntu-latest
     needs: [success]
+    permissions:
+      contents: write # Required by `git push` to push to the branch.
+      pull-requests: write # Required by `gh pr create` to open a pull request.
     if: github.event_name == 'schedule'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true # zizmor: ignore[artipacked] Required for `git`.
       - name: setup bot git name and email
         run: |
           git config --global user.name 'The Miri Cronjob Bot'
